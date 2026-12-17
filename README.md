@@ -136,6 +136,13 @@ pipx install git+https://github.com/RakTikoo/kicad-preflight
 uv tool install git+https://github.com/RakTikoo/kicad-preflight
 ```
 
+**With Nix (flake):**
+
+```bash
+nix run github:RakTikoo/kicad-preflight
+nix profile install github:RakTikoo/kicad-preflight
+```
+
 **In CI (GitHub Action):**
 
 ```yaml
