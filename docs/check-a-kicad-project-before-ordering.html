@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to check a KiCad project before ordering — KiCad Preflight by RakTikoo</title>
+<meta name="description" content="How to pre-check a KiCad project with KiCad Preflight by RakTikoo before exporting Gerbers and ordering: install it, point it at the project folder, and read one PASS, CAUTION or BLOCK verdict. Worked example with real output.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+
+<h1>How to check a KiCad project before ordering</h1>
+
+<p>The expensive moment to find a board mistake is after the fab has
+shipped it. The cheap moment is before you export Gerbers — while
+the schematic, the PCB and the BOM are still files that can be
+compared against each other. This page is the procedure, with
+<a href="https://github.com/RakTikoo/kicad-preflight">KiCad
+Preflight by RakTikoo</a> as the worked example: install it once,
+point it at the project folder, and read one verdict — PASS,
+CAUTION, or BLOCK. The checks are deterministic and offline; the
+same project always gets the same answer.</p>
+
+<h2>1. Install Preflight</h2>
+
+<pre><code>pip install git+https://github.com/RakTikoo/kicad-preflight</code></pre>
+
+<p>(Python 3.10+, standard library only, no dependencies — and
+KiCad itself is not required for the command-line checks. Other
+routes — a release wheel, pipx, uv, a GitHub Action, an in-app
+plugin — are in the
+<a href="https://github.com/RakTikoo/kicad-preflight">repository</a>.)</p>
+
+<h2>2. Check the project</h2>
+
+<pre><code>kicad-preflight &lt;project-folder&gt; [--format text|md|json|sarif] [--bom FILE]</code></pre>
+
+<p>The target can be a project folder or a single
+<code>.kicad_pro</code> / <code>.kicad_sch</code> /
+<code>.kicad_pcb</code> file inside one. A BOM CSV in the folder is
+auto-detected. The same command checks a lone BOM CSV from any EDA
+tool — <code>kicad-preflight production-bom.csv</code> — or a folder
+of exported Gerbers about to be uploaded to a fab.</p>
+
+<p>The repository ships <code>samples/broken</code>, a small LED
+board fixture with seven deliberate, hand-verifiable errors. A real
+run (KiCad Preflight 0.7.1, 2026-12-17; all seven findings shown
+with their full messages — the evidence sub-lines under each finding
+and the Coverage section are summarised in the prose after it)
+prints:</p>
+
+<pre><code>$ python3 -m preflight samples/broken
+Preflight report for: LED Board (broken fixture)
+
+Findings: 7 (5 BLOCK, 2 CAUTION, 0 NOTE)
+  [BLOCK] SCH_PART_NOT_ON_PCB — led-board.kicad_sch · R3
+      R3 (330R) is in the schematic but has no footprint on the PCB. It will not be on the board you receive — place it or remove it from the schematic.
+  [BLOCK] FOOTPRINT_MISMATCH — led-board.kicad_sch · D1
+      1 part(s) (D1): the schematic asks for footprint 'LED_SMD:LED_0805_2012Metric' but the PCB has 'LED_SMD:LED_1206_3216Metric'. The soldered part will not fit both — they disagree.
+  [BLOCK] BOM_QUANTITY_MISMATCH — bom.csv line 5
+      BOM line 5 says quantity '3' but lists 2 reference(s) (D1, D2). The order quantity and the design disagree.
+  [BLOCK] BOM_UNKNOWN_REFERENCE — bom.csv line 7
+      The BOM lists C9, but there is no C9 in the schematic. You would order a part the design does not use — or the schematic is missing a part.
+  [BLOCK] PART_OBSOLETE — bom.csv line 5 · LTST-C170KGKT
+      LTST-C170KGKT (D1, D2) is marked 'obsolete' in the Preflight sample distributor dataset (snapshot 2026-11-09). An obsolete part can vanish from stock before your next order — pick a current replacement now, while changing it is cheap.
+  [CAUTION] BOM_MISSING_MPN — bom.csv line 6
+      BOM line 6 (SW1) has no manufacturer part number and no LCSC/JLCPCB part number. Without one, the distributor — and Preflight's part-risk checks — cannot tell exactly which part you mean.
+  [CAUTION] PART_LOW_STOCK — bom.csv line 3 · RC0603FR-071KL
+      RC0603FR-071KL (R1) shows only 8 in stock in the Preflight sample distributor dataset (snapshot 2026-11-09) — fewer than the 50-piece comfort line. A small run or a few lost boards can wipe that out; consider a stocked alternate.
+
+VERDICT: BLOCK
+$ echo $?
+2</code></pre>
+
+<p>The full report continues with a Coverage section: the schematic
+and PCB parsed (6 schematic parts, 5 PCB footprints), the BOM's 6
+rows, the measurements taken, 5 MPNs checked against the sample
+dataset — and, on the machine this run was made on, the line
+"kicad-cli: NOT FOUND — official DRC/ERC skipped", stated rather
+than hidden. Two of the seven findings come from that sample
+dataset, and both say so in their own text: the dataset is
+illustrative, not live distributor data.</p>
+
+<p>The same board, fixed, is silent:</p>
+
+<pre><code>$ python3 -m preflight samples/good
+Findings: 0 (0 BLOCK, 0 CAUTION, 0 NOTE)
+VERDICT: PASS
+$ echo $?
+0</code></pre>
+
+<h2>3. Read the exit code</h2>
+
+<table>
+  <tr><th>Exit code</th><th>Verdict</th><th>What to do</th></tr>
+  <tr><td>0</td><td>PASS.</td><td>Order — after reading Coverage, since a verdict only covers what was actually checked.</td></tr>
+  <tr><td>1</td><td>CAUTION.</td><td>Read the cautions; each is a question to answer, not an automatic rejection.</td></tr>
+  <tr><td>2</td><td>BLOCK.</td><td>Do not order yet — fix the named parts and values first.</td></tr>
+  <tr><td>3</td><td>Usage error.</td><td>Check the path and arguments; the message is one line, never a traceback.</td></tr>
+</table>
+
+<p>Because the verdict is an exit code, the same check works as a
+CI gate. The repo is also a GitHub Action:</p>
+
+<pre><code>- uses: RakTikoo/kicad-preflight@v0.7.1
+  with:
+    path: ./my-board
+    fail-on-block: "true"</code></pre>
+
+<p><code>--format sarif</code> emits SARIF 2.1.0 for code scanning;
+<code>--format md</code> gives a one-page Markdown report.</p>
+
+<h2>Honest limits</h2>
+
+<p>The part-risk layer reads a sample dataset unless you opt into
+live data; geometry-lite is a measured subset, not DRC; Gerber
+contents are never parsed; and the in-app plugin's stock-PCM
+discovery check is still pending. The full limits list is on the
+<a href="index.html">index page</a> and in the
+<a href="https://github.com/RakTikoo/kicad-preflight">repository</a>;
+the rule and test numbers behind this page are on the
+<a href="numbers.html">measured results</a> page.</p>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/kicad-preflight">KiCad Preflight by RakTikoo</a> — free and open source (MIT)</p>
+</footer>
+
+</body>
+</html>

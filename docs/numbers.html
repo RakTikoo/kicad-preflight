@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measured results — KiCad Preflight by RakTikoo</title>
+<meta name="description" content="KiCad Preflight's own numbers, verified from the repository on 2026-12-17: 90 rules checked against the rule list by the suite itself, the sample and unit suites all passing, the hostile-input edge suite's result with its timing caveat, and the corpus suite's skip stated plainly.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+
+<h1>Measured results</h1>
+
+<p>These are KiCad Preflight's own numbers, taken from the
+<a href="https://github.com/RakTikoo/kicad-preflight">repository</a>
+and re-verified by running its test suites on 2026-12-17 (KiCad
+Preflight 0.7.1). Where a suite did not run clean in this
+environment, that is stated, not smoothed over.</p>
+
+<h2>The rule set</h2>
+
+<table>
+  <tr><th>Measure</th><th>Count</th></tr>
+  <tr><td>Rules</td><td>90</td></tr>
+</table>
+
+<p>The count is not just asserted: the main test suite includes a
+check that the engine's rule set matches <code>docs/RULES.md</code>
+exactly — <code>PASS ruleinfo: 90 rules match docs/RULES.md
+exactly</code> — so the documented list and the implemented list
+cannot drift apart silently.</p>
+
+<h2>The test suites</h2>
+
+<pre><code>$ python3 run_tests.py
+Ran 15 unit tests across two modules — OK
+19 end-to-end scenario checks — all PASS
+All Preflight tests passed.</code></pre>
+
+<p>The scenario checks pin the shipped sample boards:
+<code>samples/good</code> passes with zero findings,
+<code>samples/kicad6</code> (the same board in KiCad 6 format)
+passes, <code>samples/broken</code> is BLOCKed with exactly the 7
+documented findings, and <code>samples/v9</code> (the good board
+re-stamped as KiCad 9) is a CAUTION with exactly the two honest
+version warnings — plus geometry, netlist, Gerber-package and SARIF
+scenarios. The two sample runs were repeated for this page:
+<code>samples/broken</code> gives 7 findings (5 BLOCK, 2 CAUTION),
+exit 2; <code>samples/good</code> gives none, exit 0. On this
+machine <code>kicad-cli</code> is not installed, and both reports
+state that official DRC/ERC were skipped — the coverage honesty is
+part of what is being tested.</p>
+
+<h2>The hostile-input edge suite, with its caveat</h2>
+
+<p><code>run_edge_tests.py</code> is the regression suite built
+from the project's adversarial reviews: hostile inputs, crafted
+budgets, format edge cases. Run as shipped, its per-invocation
+subprocess budget is 30 seconds — and on the shared VM used for
+this page, one case (a schematic with a 2,100-segment wire chain,
+the fixture that tests the netlist budget abstention) exceeded
+those 30 seconds twice, so the suite as shipped did not complete
+here. Re-run in a scratch copy with only that budget raised, the
+full suite passed: <code>All edge tests passed.</code> The shipped
+suite was not modified; the honest reading is that the case is
+slow on a shared VM, not that it hangs — but the as-shipped result
+in this environment is the timeout, and that is what is recorded
+here.</p>
+
+<h2>The corpus suite</h2>
+
+<pre><code>$ python3 run_corpus_tests.py
+SKIP: open-source corpus not downloaded (see corpus/SOURCES.md) — corpus tests not run.</code></pre>
+
+<p>The corpus of real open-source boards (Upsy Desky, the ESP32
+Rust board, Piantor, with sources and licences recorded in
+<code>corpus/SOURCES.md</code>) is downloaded separately and was
+not present in this environment, so the corpus suite skipped
+cleanly and <strong>no corpus numbers are claimed on this
+page</strong>.</p>
+
+<h2>What is not measured</h2>
+
+<ul>
+  <li><strong>No false-positive rate on real boards is published here</strong> — that is what the (skipped) corpus suite is for, and inventing a figure without running it would be exactly the kind of claim this page exists to avoid. The project's review history — v0.1 failed its adversarial review with 100% of its BLOCKs on clean boards being false alarms, and later versions are the fix rounds — is recorded in the repository README.</li>
+  <li><strong>The part-risk findings are only as real as the dataset.</strong> The bundled dataset is a sample (snapshot 2026-11-09); no number here measures live distributor accuracy.</li>
+  <li>The sample boards are hand-authored fixtures. They pin the behaviour the rules describe; they are not independent evidence about boards in the wild.</li>
+</ul>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/kicad-preflight">KiCad Preflight by RakTikoo</a> — free and open source (MIT)</p>
+</footer>
+
+</body>
+</html>

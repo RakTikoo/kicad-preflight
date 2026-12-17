@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check your KiCad board before you order it — KiCad Preflight by RakTikoo</title>
+<meta name="description" content="Boards arrive with a wrong footprint, a part that was never placed, or a chip that went obsolete months ago. KiCad Preflight reads a KiCad project — or a BOM from any EDA tool — before you order, and gives one plain-English verdict: PASS, CAUTION, or BLOCK.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "KiCad Preflight by RakTikoo",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows, macOS, Linux",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "sameAs": "https://github.com/RakTikoo/kicad-preflight"
+}
+</script>
+</head>
+<body>
+
+<h1>Check your KiCad board before you order it</h1>
+
+<p><strong>Every maker knows the sinking feeling: the boards arrive
+and a footprint is wrong, a part was never placed, or the one chip
+the design needs went obsolete six months ago.</strong> Those
+mistakes are sitting in the project files before you ever export
+Gerbers — schematic and PCB disagreeing, a BOM quantity that does
+not match its designator list, a part number that no longer
+exists.</p>
+
+<p><a href="https://github.com/RakTikoo/kicad-preflight">KiCad
+Preflight</a> reads a KiCad project (or a standalone BOM CSV) and
+gives you one plain-English report — <strong>PASS</strong>,
+<strong>CAUTION</strong>, or <strong>BLOCK</strong> — from
+deterministic checks: schematic ↔ PCB agreement, BOM sanity, and
+offline part-risk flags. No LLM decides the verdict: the same
+project always gets the same answer, and every finding names the
+exact part and the exact values that disagree, so you can verify it
+by hand in seconds. KiCad itself is not required for the
+command-line checks.</p>
+
+<h2>Pre-order mistakes it catches</h2>
+
+<table>
+  <tr><th>What is wrong</th><th>Rule</th><th>What it costs if it ships</th></tr>
+  <tr><td>A part is in the schematic but has no footprint on the PCB</td><td>SCH_PART_NOT_ON_PCB</td><td>It will not be on the board you receive.</td></tr>
+  <tr><td>Schematic and PCB ask for different footprints</td><td>FOOTPRINT_MISMATCH</td><td>The soldered part does not fit both — they disagree.</td></tr>
+  <tr><td>BOM quantity disagrees with the designator list</td><td>BOM_QUANTITY_MISMATCH</td><td>The order quantity and the design disagree.</td></tr>
+  <tr><td>The BOM lists a reference the schematic does not have</td><td>BOM_UNKNOWN_REFERENCE</td><td>You order a part the design does not use — or the schematic is missing one.</td></tr>
+  <tr><td>A part is obsolete in the dataset</td><td>PART_OBSOLETE</td><td>It can vanish from stock before your next order.</td></tr>
+  <tr><td>A BOM line has no manufacturer part number</td><td>BOM_MISSING_MPN</td><td>Nobody can tell exactly which part you mean.</td></tr>
+  <tr><td>The board has no outline</td><td>—</td><td>A missing board outline is a BLOCK: there is nothing to cut.</td></tr>
+</table>
+
+<p>Beyond those: fabrication readiness measured against the
+published standard-process minimums of JLCPCB and PCBWay, a
+geometry-lite clearance subset, a file-level check of the Gerber
+package you are about to upload, and a native netlist layer
+(ERC-lite plus schematic↔PCB pin parity). If KiCad's own
+<code>kicad-cli</code> is installed, its official DRC and ERC
+violations are folded into the same report — and if it is absent,
+the report says so. 90 rules in total; the full list is
+<code>docs/RULES.md</code> in the
+<a href="https://github.com/RakTikoo/kicad-preflight">repository</a>.</p>
+
+<h2>KiCad-first, not KiCad-only</h2>
+
+<p>The BOM checks are tool-agnostic and run on any BOM CSV — a BOM
+exported from Altium, Eagle/Fusion, EasyEDA or a fab house has the
+same classes of problems:</p>
+
+<pre><code>python3 -m preflight production-bom.csv     # standalone BOM mode</code></pre>
+
+<h2>Install</h2>
+
+<p>Pure Python 3.10+, standard library only, no dependencies:</p>
+
+<pre><code>pip install git+https://github.com/RakTikoo/kicad-preflight
+kicad-preflight &lt;project-folder&gt;</code></pre>
+
+<p>Other routes — a release wheel, pipx, uv, a GitHub Action for CI,
+and a KiCad in-app plugin distributed as a PCM zip — are in the
+<a href="https://github.com/RakTikoo/kicad-preflight">repository</a>.</p>
+
+<h2>Exit codes</h2>
+
+<table>
+  <tr><th>Exit code</th><th>Verdict</th></tr>
+  <tr><td>0</td><td>PASS — no blocking or caution findings.</td></tr>
+  <tr><td>1</td><td>CAUTION.</td></tr>
+  <tr><td>2</td><td>BLOCK — the board or the parts order will be wrong.</td></tr>
+  <tr><td>3</td><td>Usage error. The CLI never prints a traceback; bad inputs exit 3 with a message.</td></tr>
+</table>
+
+<p>Every report ends with a Coverage section — files parsed, parts
+counted, what was checked and what was not — because a PASS only
+covers what was actually checked. There are no silent skips: if
+something that exists could not be checked, the report carries a
+finding saying so.</p>
+
+<h2>Guides</h2>
+
+<ul>
+  <li><a href="check-a-kicad-project-before-ordering.html">How to check a KiCad project before ordering</a> — the check run on a fixture board with seven deliberate errors, and on the same board fixed, with the real output.</li>
+  <li><a href="numbers.html">Measured results</a> — the rule count, the test suites, and what each suite does and does not prove.</li>
+</ul>
+
+<h2>What this is not</h2>
+
+<ul>
+  <li><strong>The part data is a sample, not live distributor data.</strong> The part-risk layer ships with a small sample dataset (snapshot 2026-11-09) so it works offline with no API keys. Its statuses and stock numbers are illustrative — every part-risk finding cites the dataset and date, and a part absent from it is reported as "could not check", never guessed at. Live DigiKey/Mouser data is an opt-in <code>--online</code> mode.</li>
+  <li><strong>Geometry is a subset, honestly labelled.</strong> Geometry-lite measures clearances and copper-to-edge for exactly-shaped objects and proves the outline closes; it is not DRC. Full spatial DRC remains KiCad's own <code>kicad-cli</code> job, folded in when KiCad is installed.</li>
+  <li><strong>Gerber checks are file-level only.</strong> The package's layers are checked for presence, size and naming consistency; Gerber and drill contents are never parsed.</li>
+  <li><strong>Legacy formats are refused, not misread.</strong> KiCad ≤5 <code>.sch</code> files are reported as unsupported. Files stamped KiCad 9/10 are detected and flagged honestly: newer constructs are not fully parsed, so those files never pass in silence.</li>
+  <li><strong>The in-app plugin's PCM discovery check is still pending</strong> — the package has run inside a real KiCad 8.0.9 PCB Editor, but automatic discovery by a stock PCM install has not been verified yet. The repository's <code>pcm/README.md</code> states the status exactly.</li>
+</ul>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/kicad-preflight">KiCad Preflight by RakTikoo</a> — free and open source (MIT). There is no hosted tier and no paid version.</p>
+</footer>
+
+</body>
+</html>
