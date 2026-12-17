@@ -5,9 +5,12 @@ All notable changes to KiCad Preflight, newest first. Versions are the
 
 ## Unreleased
 
+## 0.7.2 — 2026-12-17
+
 - Standalone BOM parsing now recognises Altium Designer's primary supplier
   columns (`Supplier 1` / `Supplier Part Number 1`) and keeps the per-row
   supplier rule intact, with a synthetic sample and focused tests.
+- Fixed PyPI project metadata (project links and description text).
 
 ## 0.7.1 — 2026-11-19
 
