@@ -702,6 +702,7 @@ def _clearance_pass(objects, rules, stats):
                                     int((y1 + max_thr) // cell) + 1):
                         found.update(grid.get((gx, gy), ()))
                 candidates = found
+            obj_key = obj.net_key
             for other_pos in candidates:
                 if other_pos <= pos:
                     continue
@@ -717,6 +718,20 @@ def _clearance_pass(objects, rules, stats):
                 if examined > MAX_CANDIDATE_PAIRS:
                     stats.budget_exceeded = True
                     return results
+                # Same-net fast path (perf): a pair whose nets are
+                # both known and equal can produce no count and no
+                # result, and its `seen` membership is never
+                # observable (net keys do not change during the
+                # pass), so it skips the pair-tuple/set work.  Dense
+                # same-net clusters otherwise paid that cost for
+                # every one of the MAX_CANDIDATE_PAIRS examinations
+                # before the budget could bite (~24 s for 4,000
+                # tracks in 2 mm^2).  Every other pair takes the
+                # original path, in the original order.
+                other_key = layer_objs[other_pos].net_key
+                if obj_key is not None and other_key is not None \
+                        and obj_key == other_key:
+                    continue
                 pair = (idxs[pos], idxs[other_pos])
                 if pair in seen:
                     continue

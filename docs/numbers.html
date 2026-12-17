@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Measured results — KiCad Preflight by RakTikoo</title>
-<meta name="description" content="KiCad Preflight's own numbers, verified from the repository on 2026-12-17: 90 rules checked against the rule list by the suite itself, the sample and unit suites all passing, the hostile-input edge suite's result with its timing caveat, and the corpus suite's skip stated plainly.">
+<meta name="description" content="KiCad Preflight's own numbers, verified from the repository on 2026-12-17: 90 rules checked against the rule list by the suite itself, the sample and unit suites all passing, the hostile-input edge suite passing as shipped, and the corpus suite's skip stated plainly.">
 <style>
   body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
   h1 { font-size: 1.7rem; line-height: 1.25; }
@@ -62,21 +62,27 @@ machine <code>kicad-cli</code> is not installed, and both reports
 state that official DRC/ERC were skipped — the coverage honesty is
 part of what is being tested.</p>
 
-<h2>The hostile-input edge suite, with its caveat</h2>
+<h2>The hostile-input edge suite</h2>
 
 <p><code>run_edge_tests.py</code> is the regression suite built
 from the project's adversarial reviews: hostile inputs, crafted
-budgets, format edge cases. Run as shipped, its per-invocation
-subprocess budget is 30 seconds — and on the shared VM used for
-this page, one case (a schematic with a 2,100-segment wire chain,
-the fixture that tests the netlist budget abstention) exceeded
-those 30 seconds twice, so the suite as shipped did not complete
-here. Re-run in a scratch copy with only that budget raised, the
-full suite passed: <code>All edge tests passed.</code> The shipped
-suite was not modified; the honest reading is that the case is
-slow on a shared VM, not that it hangs — but the as-shipped result
-in this environment is the timeout, and that is what is recorded
-here.</p>
+budgets, format edge cases. Run as shipped, the full suite
+passes: <code>All edge tests passed.</code> Two of its budget
+fixtures were once too slow for the suite's own 30-second
+per-invocation budget on a shared VM — a schematic with a
+2,100-segment wire chain (the netlist budget-abstention fixture)
+and 4,000 tracks packed into ~2&nbsp;mm² (the geometry
+candidate-budget fixture). Both were engine performance bugs of
+the same shape: the budgeted enumeration paid full per-pair
+geometry (netlist) or per-pair bookkeeping (geometry) for pairs
+that provably could not change the outcome, so the budget took
+tens of seconds to bite. Exact-preserving prefilters fixed both
+— an EPS-expanded bounding-box reject in the netlist pair loop
+and a same-net fast path in the geometry candidate loop — with
+byte-identical reports on the affected fixtures (46&nbsp;s →
+1.6&nbsp;s and 25&nbsp;s → 5.7&nbsp;s on the VM used for this
+page). The budgets, the abstentions they produce, and every
+assertion in the suite are unchanged.</p>
 
 <h2>The corpus suite</h2>
 

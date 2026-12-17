@@ -609,12 +609,29 @@ def extract_netlist(project):
         if budget_exceeded:
             break
         # --- wire-wire: endpoint-on-segment + junctioned crossings ----
+        # Bounding-box prefilter (perf): if two segments' bounding
+        # boxes, each expanded by EPS, are disjoint, then no endpoint
+        # of either can lie within EPS of the other segment and the
+        # interiors cannot cross, so the geometry tests below would
+        # all answer "not joined" -- skipping them changes no result.
+        # The pair counter (and therefore the budget) still charges
+        # every pair exactly as before, and any non-finite coordinate
+        # makes the comparisons False, falling through to the full
+        # geometry.  Without this, a long wire chain spent ~50 s in
+        # per-pair geometry before the 2M-pair budget could bite.
+        seg_boxes = [(min(s[0], s[2]) - EPS, min(s[1], s[3]) - EPS,
+                      max(s[0], s[2]) + EPS, max(s[1], s[3]) + EPS)
+                     for s in segs]
         for i, seg_a in enumerate(segs):
+            ax0, ay0, ax1, ay1 = seg_boxes[i]
             for j in range(i + 1, len(segs)):
                 seg_pair_checks += 1
                 if seg_pair_checks > MAX_SEG_PAIR_CHECKS:
                     budget_exceeded = True
                     break
+                bx0, by0, bx1, by1 = seg_boxes[j]
+                if ax1 < bx0 or bx1 < ax0 or ay1 < by0 or by1 < ay0:
+                    continue
                 seg_b = segs[j]
                 # An endpoint of either segment lying on the other
                 # segment joins them (shared endpoints included —
