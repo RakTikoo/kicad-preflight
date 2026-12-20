@@ -89,15 +89,22 @@ distribution channel. But the checks are not KiCad-only:
 $ python3 -m preflight production-bom.csv     # standalone BOM mode
 ```
 
-- The planned **order-page browser extension** (JLCPCB/PCBWay
-  checkout) is the later, any-tool front door. The full reasoning is
-  in `EXTENSIONS_AND_GITHUB.md`.
+- The **order-page browser extension** (JLCPCB/PCBWay checkout) is
+  the any-tool front door: it runs the part-risk checks on the BOM in
+  the order page, before payment, whatever tool produced the board.
+  It lives in `browser-extension/` (see its README there); the full
+  reasoning is in `EXTENSIONS_AND_GITHUB.md`.
 
-## Two front doors, one engine
+## Three front doors, one engine
 
 1. **This CLI (now)** — scriptable, testable without a GUI, runs in CI,
    works anywhere Python 3 runs.
-2. **A KiCad in-app plugin (in development)** — one click inside
+2. **An order-page browser extension (v1, in `browser-extension/`)** —
+   a Chromium extension that runs the part-risk checks on the BOM in
+   a JLCPCB/PCBWay order page before you pay, using a JavaScript port
+   of the part-risk core that a parity harness keeps verdict-identical
+   to this CLI. Not in any web store; it loads unpacked.
+3. **A KiCad in-app plugin (in development)** — one click inside
    KiCad at the moment before Gerber export, wrapping this same
    engine, distributed through KiCad's **Plugin and Content Manager
    (PCM)**. The package (identifier

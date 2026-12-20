@@ -9,7 +9,7 @@ One shared checks engine, two front doors:
 1. CLI first — testable on sample projects without a GUI.
 2. KiCad plugin/extension second — one click inside KiCad before Gerber export / ordering,
    later listed in KiCad's Plugin and Content Manager (the discovery channel).
-Later expansion only: browser extension on the JLCPCB/PCBWay order page. Not spike scope.
+Later expansion only: browser extension on the JLCPCB/PCBWay order page. Not spike scope. *(Superseded 2026-12-20: the extension's v1 is built — see `browser-extension/`.)*
 
 ## Environment check (2026-11-09, this VM)
 - Python 3.12 available. No kicad-cli on this VM.

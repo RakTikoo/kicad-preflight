@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--
+  Fixture page for the extension load check: a minimal stand-in for a
+  JLCPCB-style BOM/matching table (header names + row shape modelled on
+  the columns preflight/bom.py recognises). It is NOT a copy of
+  JLCPCB's real page markup — fab sites change their DOM without
+  notice, and the extension's reader is generic for exactly that
+  reason. The load check (test/load_check.mjs) serves this file
+  locally, loads the unpacked extension into headless Chromium, and
+  asserts the panel appears with the expected verdict.
+-->
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture BOM page</title></head>
+<body>
+<h1>SMT Assembly — BOM matching (fixture)</h1>
+<table id="bom">
+  <thead>
+    <tr>
+      <th>Designator</th>
+      <th>Manufacturer Part Number</th>
+      <th>LCSC Part Number</th>
+      <th>Quantity</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>D1</td><td>LTST-C170KGKT</td><td>C17107</td><td>1</td></tr>
+    <tr><td>R1,R2</td><td>RC0603FR-071KL</td><td>C21190</td><td>2</td></tr>
+    <tr><td>C1,C2,C3,C4</td><td>CL05B104KO5NNNC</td><td>C1525</td><td>4</td></tr>
+    <tr><td>J1,J2</td><td></td><td>C999999</td><td>2</td></tr>
+  </tbody>
+</table>
+</body>
+</html>

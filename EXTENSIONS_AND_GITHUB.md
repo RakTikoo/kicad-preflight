@@ -50,6 +50,8 @@ wedge is KiCad-first by design, not KiCad-only forever.
 - **Later:** the fab-site browser extension (§4) — the tool-agnostic
   front door. At a JLCPCB/PCBWay checkout, the uploaded BOM/Gerbers are
   checked regardless of which design tool produced them.
+  *(Superseded 2026-12-20: the extension's v1 — the part-risk subset —
+  is built; see §4's status note and `browser-extension/`.)*
 - **Possible later parsers:** EasyEDA JSON exports and Eagle `.brd`/
   `.sch` XML are both text formats; either could feed the same checks
   engine the way the KiCad parser does now. Not scoped, not promised —
@@ -184,7 +186,21 @@ Researched from official KiCad documentation, accessed 2026-11-09:
    a new MR.
 Launch sequencing (ADVERTISE_BOTH.md) — **PAUSED under the H-1B gate (see the notice at the top); retained as the plan of record for the post-gate revisit:** self-hosted third-party repository first, official MR after a week of public feedback, so the immutable first official version isn't the rawest build. `pcm/build_pcm.py` can produce the zip, the submission metadata, and the self-hosted pair locally; its outputs were removed from this tree when the gate was applied and it must not be run as launch preparation while the gate is on.
 
-## 4. Browser extension — later expansion (outline only)
+## 4. Browser extension — v1 built (2026-12-20)
+
+**Status:** v1 is built and lives in `browser-extension/`. It is the
+part-risk subset of the outline below: a Manifest V3 extension that
+reads the BOM table on a JLCPCB order page (the generic table reader
+also applies to PCBWay's BOM table, which uses the same column names)
+and runs the part-risk checks client-side, showing a
+PASS/CAUTION/BLOCK panel before payment. The checking core is a
+JavaScript port of `preflight/partrisk.py`; a parity harness in
+`browser-extension/test/` diffs its findings against the Python
+original's, message for message, and a headless-Chromium load check
+verifies the panel renders. Not submitted to any web store — a store
+listing is a separate decision (the Chrome Web Store also requires a
+paid developer account). The Gerber presence/sanity checks from the
+outline below remain future work.
 
 - **What:** a Manifest V3 extension for the JLCPCB and PCBWay order
   pages. When a user uploads a BOM (and Gerbers) at checkout, the

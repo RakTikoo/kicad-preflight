@@ -5,6 +5,15 @@ All notable changes to KiCad Preflight, newest first. Versions are the
 
 ## Unreleased
 
+- **Order-page browser extension (v1)** in `browser-extension/`: a
+  Chromium Manifest V3 extension that runs the part-risk checks on the
+  BOM in a JLCPCB order page (the same generic table reader applies
+  to PCBWay) and shows the findings before payment. The checking core
+  is a JavaScript port of `preflight/partrisk.py`, kept
+  verdict-identical to the CLI by a parity harness
+  (`browser-extension/test/run_parity.py`). The CLI itself is
+  unchanged. Not submitted to any web store.
+
 ## 0.7.2 — 2026-12-17
 
 - Standalone BOM parsing now recognises Altium Designer's primary supplier

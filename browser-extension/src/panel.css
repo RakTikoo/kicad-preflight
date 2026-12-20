@@ -1,0 +1,66 @@
+/* KiCad Preflight order-page panel. Every selector is kpf- prefixed so
+   nothing here can restyle the host fab page, and the panel is a plain
+   fixed box so the page's own CSS cannot hide it. */
+
+#kpf-panel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 2147483647;
+  width: 380px;
+  max-height: 70vh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #1a1a1a;
+  border: 2px solid #666666;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font: 13px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+}
+
+#kpf-panel.kpf-verdict-block { border-color: #b3261e; }
+#kpf-panel.kpf-verdict-caution { border-color: #b26a00; }
+#kpf-panel.kpf-verdict-pass { border-color: #1e7d32; }
+
+#kpf-panel .kpf-title {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+#kpf-panel .kpf-verdict {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+#kpf-panel .kpf-honesty {
+  background: #fff8e1;
+  border: 1px solid #e0c36a;
+  border-radius: 4px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+#kpf-panel .kpf-finding {
+  border-left: 4px solid #999999;
+  padding: 4px 8px;
+  margin: 6px 0;
+  font-size: 12px;
+}
+
+#kpf-panel .kpf-sev-block { border-left-color: #b3261e; }
+#kpf-panel .kpf-sev-caution { border-left-color: #b26a00; }
+#kpf-panel .kpf-sev-note { border-left-color: #888888; }
+
+#kpf-panel .kpf-close {
+  margin-top: 8px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+tr.kpf-row-block { background-color: rgba(179, 38, 30, 0.12) !important; }
+tr.kpf-row-caution { background-color: rgba(178, 106, 0, 0.12) !important; }
+tr.kpf-row-note { background-color: rgba(120, 120, 120, 0.10) !important; }

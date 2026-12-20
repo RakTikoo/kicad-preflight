@@ -44,8 +44,8 @@ Milestone: a board he'd genuinely order. Preflight's BOM checks run on a real BO
 - Walk the JLCPCB and PCBWay upload flow with the Stage 1/3 Gerbers up to — not past —
   the payment step: how fab DRC differs from KiCad DRC, stencil/assembly options,
   what LCSC part numbers are and why the BOM needs them.
-- This is the exact moment Preflight (and later its order-page browser extension)
-  is designed to sit in — he'll feel where the checks belong.
+- This is the exact moment Preflight (and its order-page browser extension,
+  v1 built 2026-12-20) is designed to sit in — he'll feel where the checks belong.
 
 ## Stage 5 — Under the hood (feeds the product, optional depth)
 - KiCad files are text s-expressions: read his own .kicad_sch / .kicad_pcb in an editor
