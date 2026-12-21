@@ -19,8 +19,10 @@ project files are only parsed, never executed or modified.
 ## Install
 
 ```bash
-pip install git+https://github.com/RakTikoo/kicad-preflight
+pip install kicad-preflight
 ```
+
+From source: `pip install git+https://github.com/RakTikoo/kicad-preflight`
 
 This provides the `kicad-preflight` command (standard library only).
 

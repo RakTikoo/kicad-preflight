@@ -26,7 +26,7 @@ mechanical ones (BOM scrub report, JLCPCB CPL generation, small
 outline-gap snap) and packages the board for the fab. Also free and
 MIT: `pip install fabready`.
 
-**Install in one step:** `pip install git+https://github.com/RakTikoo/kicad-preflight`
+**Install in one step:** `pip install kicad-preflight`
 (Python 3.10+, KiCad itself not required), then run
 `kicad-preflight <project-folder>`. Full options are under
 [Install / usage](#install--usage).
@@ -131,9 +131,11 @@ Editor. (Details and honest status notes: [`pcm/README.md`](pcm/README.md).)
 **As a command (pip):**
 
 ```bash
-pip install git+https://github.com/RakTikoo/kicad-preflight
+pip install kicad-preflight
 kicad-preflight <project-folder>
 ```
+
+From source: `pip install git+https://github.com/RakTikoo/kicad-preflight`
 
 Or install the wheel straight from this repo's release assets (no package
 registry involved):
