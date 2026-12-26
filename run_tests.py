@@ -435,6 +435,39 @@ def main():
             print(f"FAIL smoke {folder.name}: output was not JSON")
             failures += 1
 
+    # --quiet: only the verdict line, exit codes unchanged.
+    for rel, want_line, want_code in (
+            ("samples/good", "VERDICT: PASS\n", 0),
+            ("samples/broken", "VERDICT: BLOCK\n", 2)):
+        proc = subprocess.run(
+            [sys.executable, "-m", "preflight", str(ROOT / rel),
+             "--quiet"],
+            cwd=ROOT, capture_output=True, text=True)
+        if proc.stdout == want_line and proc.returncode == want_code:
+            print(f"PASS quiet {rel}: one verdict line, "
+                  f"exit={proc.returncode}")
+        else:
+            print(f"FAIL quiet {rel}: stdout={proc.stdout!r} "
+                  f"exit={proc.returncode} (expected {want_line!r}, "
+                  f"exit {want_code})")
+            failures += 1
+
+    # --quiet with a non-text --format or with --output is a usage
+    # error (exit 3), never a silent choice between the two.
+    for extra in (["--format", "json"], ["--output", "report.txt"]):
+        proc = subprocess.run(
+            [sys.executable, "-m", "preflight",
+             str(ROOT / "samples/good"), "--quiet", *extra],
+            cwd=ROOT, capture_output=True, text=True)
+        if proc.returncode == 3 and not proc.stdout:
+            print(f"PASS quiet-combo {' '.join(extra)}: usage error "
+                  f"exit=3")
+        else:
+            print(f"FAIL quiet-combo {' '.join(extra)}: "
+                  f"stdout={proc.stdout!r} exit={proc.returncode} "
+                  f"(expected no stdout, exit 3)")
+            failures += 1
+
     if failures:
         print(f"\n{failures} test(s) FAILED")
         return 1
