@@ -1,8 +1,8 @@
 # Good first issues — seed list
 
 Each draft has a one-line title and the pointer a new contributor needs.
-(Repo hygiene, not promotion: under the H-1B gate
-in ~/workspace/agentic-spikes/H1B_GATE.md, growth is organic only.)
+(Repo hygiene, not promotion: growth is organic only — launch and
+advertising steps are planned for a later phase.)
 
 Status (2026-11-11): the code push landed long ago, so the drafts are
 postable. Item 1 is live as issue #3 and item 2 as issue #4. Item 6

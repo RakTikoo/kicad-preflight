@@ -69,9 +69,8 @@ Original test plan, for reference:
    (https://go.kicad.org/pcm/schemas/v2) before any submission.
 
 Submission to the official repository (merge request to
-gitlab.com/kicad/addons/metadata) is **PAUSED under the H-1B gate**
-(`~/workspace/agentic-spikes/H1B_GATE.md`) — it is a distribution
-submission, not mere code work, and happens only after the gate
-clears AND Rakshit approves. Nothing in this folder is submitted by
-building it; the built `dist/` outputs were removed when the gate
-was applied.
+gitlab.com/kicad/addons/metadata) is **PAUSED** — planned for a
+later phase. It is a distribution submission, not mere code work,
+and happens only when the maintainer reopens it and approves the
+submission. Nothing in this folder is submitted by building it;
+the built `dist/` outputs were removed when the pause was applied.

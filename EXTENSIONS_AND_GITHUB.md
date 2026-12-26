@@ -5,26 +5,24 @@ dates; anything not verified live is marked UNVERIFIED rather than
 repeated. (Lesson from SkillScan: its "no dominant scanner" market
 claim shipped unverified. That does not happen here — see §5.)
 
-> **H-1B GATE — READ FIRST (decided by Rakshit, 2026-11-09;
-> ~/workspace/agentic-spikes/H1B_GATE.md, which outranks this plan).**
-> The PCM official submission and ALL launch/advertising steps
-> described below are **PAUSED** until the gate clears — Rakshit back
-> in India (planned Feb–Mar 2027), or an immigration attorney's clear
-> opinion. This document is a plan on file, not a set of ready-to-go
-> actions: no forum posts, no Show HN, no PCM merge request, no
-> topics/SEO campaign, no promotion of any kind while the gate is on.
-> Growth in the meantime is **organic only** (the public repo as-is,
-> search, word of mouth). There are no monetisation hooks anywhere in
-> this project — no sponsors, donations, or paid tiers — and none may
-> be added while the gate is on. The PCM plugin skeleton as *code*
-> (§3.1) is product work and continues; only its submission/listing
-> is gated. Dates from the old launch plan (Jan 4–15, 2027) are
-> non-events under the gate.
+> **LAUNCH PAUSE — READ FIRST.** The PCM official submission and
+> ALL launch/advertising steps described below are **PAUSED** —
+> planned for a later phase, not yet launched. This document is a
+> plan on file, not a set of ready-to-go actions: no forum posts, no
+> Show HN, no PCM merge request, no topics/SEO campaign, no promotion
+> of any kind while the pause is on. Growth in the meantime is
+> **organic only** (the public repo as-is, search, word of mouth).
+> There are no monetisation hooks anywhere in this project — no
+> sponsors, donations, or paid tiers — and none may be added while
+> the pause is on. The PCM plugin skeleton as *code* (§3.1) is
+> product work and continues; only its submission/listing is paused.
+> Dates from the old launch plan (Jan 4–15, 2027) are non-events
+> while the pause stands.
 
 **Status gate (updated 2026-11-11):** the GitHub repo is live and
 pushed (public, v0.6.0, CI green). What remains gated is submission
 and promotion only: no PCM official submission or listing, no launch
-activity, and no money of any kind, until Rakshit clears the gate.
+activity, and no money of any kind, until the maintainer reopens them.
 
 ---
 
@@ -73,7 +71,7 @@ contributions (see CONTRIBUTING.md).
 - **Repo description (search words first, per ADVERTISE_BOTH §2.3):**
   "Pre-fab checker for KiCad projects — catches footprint mismatches,
   DRC/ERC problems and BOM part risks before you order your PCB."
-- **Topics (16 of ≤20; basic repo metadata only — applying topics is hygiene, not a campaign, and any promotional use is paused under the gate):** `kicad`, `kicad-plugin`, `kicad-pcm`, `pcb`,
+- **Topics (16 of ≤20; basic repo metadata only — applying topics is hygiene, not a campaign, and any promotional use is paused):** `kicad`, `kicad-plugin`, `kicad-pcm`, `pcb`,
   `pcb-design`, `eda`, `electronics`, `bom`, `design-rule-check`,
   `dfm`, `python`, `open-hardware`, `jlcpcb`, `pcbway`, `preflight`,
   `kicad-action-plugin`.
@@ -184,7 +182,7 @@ Researched from official KiCad documentation, accessed 2026-11-09:
 3. KiCad CI validates schema + archive; a human reviews; published
    versions are effectively immutable — updates are a new version +
    a new MR.
-Launch sequencing (ADVERTISE_BOTH.md) — **PAUSED under the H-1B gate (see the notice at the top); retained as the plan of record for the post-gate revisit:** self-hosted third-party repository first, official MR after a week of public feedback, so the immutable first official version isn't the rawest build. `pcm/build_pcm.py` can produce the zip, the submission metadata, and the self-hosted pair locally; its outputs were removed from this tree when the gate was applied and it must not be run as launch preparation while the gate is on.
+Launch sequencing (ADVERTISE_BOTH.md) — **PAUSED (see the notice at the top); retained as the plan of record for a later revisit:** self-hosted third-party repository first, official MR after a week of public feedback, so the immutable first official version isn't the rawest build. `pcm/build_pcm.py` can produce the zip, the submission metadata, and the self-hosted pair locally; its outputs were removed from this tree when the pause was applied and it must not be run as launch preparation while the pause is on.
 
 ## 4. Browser extension — v1 built (2026-12-20)
 
