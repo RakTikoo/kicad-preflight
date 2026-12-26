@@ -3,7 +3,7 @@
 Usage:
     python3 -m preflight <project-folder-or-file> [--format text|md|json|sarif]
                          [--bom PATH] [--dataset PATH] [--output PATH]
-                         [--gerber]
+                         [--gerber] [--quiet]
     python3 -m preflight <bom.csv>   — standalone BOM mode (any EDA tool)
     python3 -m preflight <fab-output-folder> [--gerber]
         — fabrication package mode: file-level checks on exported
@@ -53,6 +53,10 @@ def build_parser():
                              "or a BOM .csv for standalone BOM mode")
     parser.add_argument("--format", choices=sorted(RENDERERS),
                         default="text", help="report format (default: text)")
+    parser.add_argument("--quiet", action="store_true",
+                        help="print only the verdict line (for CI scripts); "
+                             "cannot be combined with a non-text --format "
+                             "or with --output")
     parser.add_argument("--bom", default=None,
                         help="BOM CSV to use (default: auto-detect in "
                              "the project folder)")
@@ -86,6 +90,15 @@ def _fail(message):
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
+    # --quiet prints the single verdict line to stdout, so it cannot
+    # be combined with a non-text report format or with --output
+    # (which would write the full report to a file instead). Such
+    # combinations are usage errors (exit 3), never a silent choice.
+    if args.quiet and args.format != "text":
+        return _fail("--quiet cannot be combined with "
+                     f"--format {args.format}")
+    if args.quiet and args.output:
+        return _fail("--quiet cannot be combined with --output")
     target = Path(args.target)
     if not target.exists():
         return _fail(f"no such file or folder: {target}")
@@ -157,7 +170,9 @@ def main(argv=None):
     except Exception as exc:  # no tracebacks, ever (audit hardening)
         return _fail(f"internal error ({type(exc).__name__}): {exc}")
 
-    rendered = RENDERERS[args.format](report)
+    # Quiet mode prints only the verdict line the text report uses.
+    rendered = (f"VERDICT: {report.verdict}\n" if args.quiet
+                else RENDERERS[args.format](report))
     if args.output:
         out_path = Path(args.output)
         # The dataset and an explicitly given BOM are inputs too,
