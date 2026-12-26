@@ -41,7 +41,10 @@ kicad-preflight path/to/bom.csv
 ```
 
 Machine-readable report: add `--format json`. Other formats:
-`--format md` and `--format sarif`. The target may also be a single
+`--format md` and `--format sarif`. For CI scripts, add `--quiet` to
+print only the verdict line (exit codes unchanged); `--quiet` cannot be
+combined with a non-text `--format` or with `--output`. The target may
+also be a single
 `.kicad_pro`, `.kicad_sch` or `.kicad_pcb` file inside a project.
 
 ## Reading the results
