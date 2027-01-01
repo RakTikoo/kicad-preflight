@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The board outline gap a presence check misses — KiCad Preflight by RakTikoo</title>
+<meta name="description" content="A board outline can be present on Edge.Cuts and still not close. A benchmark mutation cut a 21.6 mm gap into a real board's outer chain and the closure check passed it, because four mounting-hole circles shared the layer. What the check does now, and what it still does not check.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+
+<h1>The board outline gap a presence check misses</h1>
+
+<p>A board outline can be present and still be wrong. A check that
+only asks "is there something on the Edge.Cuts layer?" passes a board
+whose outer chain has a gap in it — and an outline that does not
+close cannot be cut as drawn. Presence and closure are two different
+questions, and the second one is the one that is easy to get wrong.</p>
+
+<h2>The gap that passed</h2>
+
+<p>An internal benchmark mutation exposed this in KiCad Preflight on
+2026-11-10 (recorded in the project's
+<a href="https://github.com/RakTikoo/kicad-preflight/blob/main/docs/COVERAGE.md">coverage map</a>,
+class 31). A 21.6&nbsp;mm gap was cut into the outer outline chain of
+esp-rust-board, a real open-source board. The closure check passed
+the board anyway, because the board's four mounting-hole circles are
+self-closed items on the same layer, and their presence masked the
+open chain next to them. KiCad's own DRC flagged the outline as
+invalid throughout.</p>
+
+<h2>What the check does now</h2>
+
+<p>The rule is <code>BOARD_OUTLINE_OPEN</code> (severity BLOCK). It
+chains the endpoints of root-level Edge.Cuts lines, arcs and curves
+and requires them to pair up within 0.01&nbsp;mm. Three details carry
+the fix:</p>
+
+<ul>
+  <li>Self-closed items — circles, rectangles, polygons — always pass
+  as elements, but they never mask an unrelated open chain. Deleting
+  one side of an outer outline fires even when mounting-hole circles
+  share the layer. The mutated board above now BLOCKs.</li>
+  <li>An open chain counts as a routed slot only when every point of
+  it lies strictly inside a closed loop. A point on, or within
+  0.01&nbsp;mm of, the loop boundary is not inside — a chain touching
+  the outline is a notch, and it fires.</li>
+  <li>Where the file cannot settle the question, the check abstains
+  and says so: a lone open element with no closed loop anywhere is
+  not guessed at, and an endpoint pattern too close to the tolerance
+  to judge abstains instead of firing.</li>
+</ul>
+
+<h2>What it still does not check</h2>
+
+<p>Stated plainly, as the coverage map states it: self-intersection
+and duplicate outlines are not checked. A missing outline is a
+separate rule (<code>BOARD_OUTLINE_MISSING</code>). And outline
+closure is one class out of the full pre-order picture — complete
+geometric DRC remains KiCad's own job, and Preflight folds
+<code>kicad-cli</code> results into the same report when KiCad is
+installed.</p>
+
+<h2>Check a project</h2>
+
+<pre><code>pip install kicad-preflight
+python3 -m preflight path/to/project</code></pre>
+
+<p>KiCad Preflight reads a KiCad project — or a BOM from any EDA
+tool — before you order, and gives one plain verdict: PASS, CAUTION,
+or BLOCK. It runs offline, standard library only, and KiCad itself
+is not required for the command-line checks.</p>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/kicad-preflight">KiCad Preflight by RakTikoo</a> — free and open source (MIT). There is no hosted tier and no paid version.</p>
+</footer>
+
+</body>
+</html>
