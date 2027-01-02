@@ -23,7 +23,7 @@ csv.field_size_limit(CSV_FIELD_LIMIT)
 
 _HEADER_ALIASES = {
     "refs": {"reference", "references", "ref", "refs", "designator",
-             "designators", "refdes", "components"},
+             "designators", "refdes", "components", "part"},
     "qty": {"quantity", "qty", "qnty", "count"},
     "value": {"value", "val", "component", "comment", "name"},
     "footprint": {"footprint", "package"},
