@@ -104,6 +104,37 @@ def main():
                   f"exit={proc.returncode} "
                   f"findings={len(report['findings'])}")
 
+    # Quiet mode prints exactly the existing text verdict line and
+    # preserves the exit code for PASS, CAUTION and BLOCK.
+    for rel in ("samples/good", "samples/v9", "samples/broken"):
+        verdict, code = EXPECTED[rel]
+        proc = subprocess.run(
+            [sys.executable, "-m", "preflight", str(ROOT / rel), "--quiet"],
+            cwd=ROOT, capture_output=True, text=True)
+        if proc.stdout != f"VERDICT: {verdict}\n" or proc.returncode != code \
+                or proc.stderr:
+            print(f"FAIL quiet {rel}: exit={proc.returncode} "
+                  f"stdout={proc.stdout!r} stderr={proc.stderr!r}")
+            failures += 1
+        else:
+            print(f"PASS quiet {rel}: verdict={verdict} exit={code}")
+
+    # Quiet mode and non-text or file output are mutually exclusive.
+    with tempfile.TemporaryDirectory() as tmp:
+        output = Path(tmp) / "report.txt"
+        for extra in (["--format", "json"], ["--format", "md"],
+                      ["--format", "sarif"], ["--output", str(output)]):
+            proc = subprocess.run(
+                [sys.executable, "-m", "preflight", str(ROOT / "samples/good"),
+                 "--quiet", *extra],
+                cwd=ROOT, capture_output=True, text=True)
+            if proc.returncode != 3 or proc.stdout or "cannot combine --quiet" not in proc.stderr \
+                    or output.exists():
+                print(f"FAIL quiet conflict {extra}: exit={proc.returncode}")
+                failures += 1
+            else:
+                print(f"PASS quiet conflict {extra[0]}: usage error")
+
     # Single-file invocation must resolve the sibling PCB + BOM.
     proc = run_cli(ROOT / "samples/good/led-board.kicad_sch")
     try:
