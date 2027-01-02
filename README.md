@@ -114,6 +114,8 @@ $ python3 -m preflight production-bom.csv     # standalone BOM mode
    install is the one check still pending, and the Limitations
    section below says exactly that.
 
+**Web page:** https://raktikoo.github.io/tools/kicad-preflight/
+
 ## Install / usage
 
 Pure Python 3 standard library (3.10+), no dependencies. KiCad
